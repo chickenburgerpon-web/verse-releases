@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verse — мессенджер без серверов</title>
+<meta name="description" content="Verse — мессенджер, которому не нужен сервер: mesh-сеть по Bluetooth и Wi‑Fi, P2P через интернет, сквозное шифрование. Android и Windows.">
+<meta property="og:title" content="Verse — мессенджер без серверов">
+<meta property="og:description" content="Связь по Bluetooth, Wi‑Fi и интернету напрямую между устройствами. Сквозное шифрование, без номера и почты.">
+<meta property="og:image" content="https://chickenburgerpon-web.github.io/verse-releases/assets/poster.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--fg:#fff;--mut:#9a9a9a;--line:#222;--card:#0c0c0c}
+html{scroll-behavior:smooth}
+body{background:#000;color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden}
+a{color:inherit}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(0,0,0,.55);border-bottom:1px solid rgba(255,255,255,.06)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
+nav img{height:22px;display:block}
+nav .links{display:flex;gap:22px;margin-left:auto;font-size:14px;color:#bbb}
+nav .links a{text-decoration:none}nav .links a:hover{color:#fff}
+.shine{-webkit-mask-image:linear-gradient(105deg,#000 40%,rgba(0,0,0,.45) 50%,#000 60%);mask-image:linear-gradient(105deg,#000 40%,rgba(0,0,0,.45) 50%,#000 60%);-webkit-mask-size:300% 100%;mask-size:300% 100%;animation:shine 4.5s linear infinite}
+@keyframes shine{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:-50% 0;mask-position:-50% 0}}
+.hero{min-height:calc(100vh - 64px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px 60px}
+.kicker{font-size:13px;letter-spacing:.45em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.hero .wm{width:min(620px,84vw);margin:26px 0 22px;filter:drop-shadow(0 0 40px rgba(255,255,255,.08))}
+.lead{font-size:clamp(18px,2.3vw,24px);color:#c8c8c8;max-width:680px}
+.btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:38px}
+.btn{display:inline-flex;align-items:center;gap:10px;height:54px;padding:0 26px;border-radius:16px;font-weight:700;text-decoration:none;font-size:16px;border:1px solid #333;background:#0d0d0d;transition:.2s;cursor:pointer;color:#fff;font-family:inherit}
+.btn.pri{background:linear-gradient(135deg,#fff,#bdbdbd);color:#000;border:0}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,255,255,.08)}
+.btn svg{width:20px;height:20px}
+.small{font-size:13px;color:var(--mut)}
+.hero .small{margin-top:16px}
+section{padding:90px 0}
+h2{font-size:clamp(32px,5vw,56px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:14px 0 18px;background:linear-gradient(100deg,#fff 0%,#fff 38%,#8a8a8a 50%,#fff 62%,#fff 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tshine 7s linear infinite}
+@keyframes tshine{from{background-position:100% 0}to{background-position:-200% 0}}
+.sub{color:#aaa;font-size:18px;max-width:720px}
+.video{margin-top:40px;border-radius:24px;overflow:hidden;border:1px solid #262626;box-shadow:0 30px 120px rgba(255,255,255,.05);background:#050505;aspect-ratio:16/9}
+.video video{width:100%;height:100%;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:40px}
+.f{border:1px solid var(--line);border-radius:22px;padding:24px;background:linear-gradient(180deg,rgba(18,18,18,.85),rgba(6,6,6,.85));transition:.25s;position:relative;overflow:hidden}
+.f:hover{border-color:#444;transform:translateY(-3px)}
+.f svg{width:28px;height:28px;margin-bottom:14px}
+.f h3{font-size:18px;margin-bottom:6px}
+.f p{color:#a3a3a3;font-size:15px}
+.new{position:absolute;top:16px;right:16px;font-size:11px;font-weight:800;letter-spacing:.08em;border:1px solid #555;border-radius:999px;padding:2px 9px;color:#ddd}
+.group-t{margin-top:56px;font-size:13px;letter-spacing:.35em;text-transform:uppercase;color:#777;font-weight:600}
+.rel{border:1px solid var(--line);border-radius:22px;padding:26px;margin-top:16px;background:rgba(10,10,10,.85)}
+.rel header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;margin-bottom:10px}
+.rel h3{font-size:22px}
+.rel .tag{font-size:12px;border:1px solid #444;border-radius:999px;padding:2px 10px;color:#ddd}
+.rel .body{color:#bdbdbd;font-size:15px}
+.rel .body ul{padding-left:20px}
+.rel .dl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.rel .dl a{font-size:14px;border:1px solid #333;border-radius:12px;padding:8px 14px;text-decoration:none}
+.rel .dl a:hover{border-color:#777}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:36px}
+.steps ol{padding-left:20px;color:#bdbdbd}
+form{display:grid;gap:14px;max-width:680px;margin-top:32px}
+label{font-size:13px;color:#999}
+input,textarea,select{width:100%;background:#0b0b0b;border:1px solid #2a2a2a;border-radius:14px;padding:14px 16px;color:#fff;font:inherit;font-size:16px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#777}
+textarea{min-height:150px;resize:vertical}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg input{display:none}
+.seg label{border:1px solid #2a2a2a;border-radius:999px;padding:8px 16px;color:#ccc;cursor:pointer;font-size:14px}
+.seg input:checked+label{background:#fff;color:#000;border-color:#fff}
+#fbmsg{min-height:22px;font-size:14px;color:#ccc}
+footer{border-top:1px solid #1a1a1a;padding:40px 0 60px;color:#777;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+footer img{height:18px;opacity:.8}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+@media (max-width:720px){nav .links{display:none}section{padding:64px 0}.btn{width:100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.shine,h2{animation:none}.reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<nav><div class="wrap">
+  <a href="#top"><img src="assets/wordmark.png" alt="VERSE"></a>
+  <div class="links">
+    <a href="#video">Видео</a><a href="#features">Возможности</a><a href="#updates">Обновления</a><a href="#download">Скачать</a><a href="#feedback">Обратная связь</a>
+  </div>
+</div></nav>
+
+<header class="hero wrap" id="top">
+  <div class="kicker reveal">Связь без серверов</div>
+  <img class="wm shine reveal" src="assets/wordmark.png" alt="VERSE">
+  <p class="lead reveal">Мессенджер, которому не нужен сервер. Телефоны и компьютеры говорят друг с другом напрямую — по Bluetooth, Wi‑Fi и через интернет. Всё зашифровано.</p>
+  <div class="btns reveal">
+    <a class="btn pri" href="https://github.com/chickenburgerpon-web/verse-releases/releases/latest/download/verse-android.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Android (APK)</a>
+    <a class="btn" href="https://github.com/chickenburgerpon-web/verse-releases/releases/latest/download/verse-windows.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Windows</a>
+  </div>
+  <div class="small reveal">Последняя версия: <b id="latest">—</b> · <a href="https://github.com/chickenburgerpon-web/verse-releases/releases">все релизы на GitHub</a></div>
+</header>
+
+<section id="video"><div class="wrap">
+  <div class="kicker reveal">Презентация</div>
+  <h2 class="reveal">Verse 0.2.3 за три минуты</h2>
+  <p class="sub reveal">Все возможности в одном ролике: от mesh-сети до анимированных подарков.</p>
+  <div class="video reveal"><video controls preload="metadata" playsinline poster="assets/poster.jpg"><source src="assets/verse-promo-0.2.3.mp4" type="video/mp4">Ваш браузер не умеет показывать видео. <a href="assets/verse-promo-0.2.3.mp4">Скачать ролик</a>.</video></div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <div class="kicker reveal">Возможности</div>
+  <h2 class="reveal">Всё, что нужно. Ничего лишнего посередине.</h2>
+  <p class="sub reveal">Нет центрального сервера, который можно взломать, изъять или отключить. Аккаунт — это ключи на вашем устройстве.</p>
+  <div id="fgroups"></div>
+</div></section>
+
+<section id="updates"><div class="wrap">
+  <div class="kicker reveal">Обновления</div>
+  <h2 class="reveal">Что нового</h2>
+  <p class="sub reveal">Список подтягивается прямо со страницы релизов на GitHub. Приложение тоже обновляется само — на Android и на ПК.</p>
+  <div id="rels"><div class="rel"><div class="body">Загружаем список релизов… Если он не появился, откройте <a href="https://github.com/chickenburgerpon-web/verse-releases/releases">релизы на GitHub</a>.</div></div></div>
+</div></section>
+
+<section id="download"><div class="wrap">
+  <div class="kicker reveal">Скачать</div>
+  <h2 class="reveal">Установка за минуту</h2>
+  <div class="steps">
+    <div class="f reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><h3>Android</h3>
+      <ol><li>Скачайте <a href="https://github.com/chickenburgerpon-web/verse-releases/releases/latest/download/verse-android.apk">verse-android.apk</a>.</li><li>Откройте файл и разрешите установку из этого источника.</li><li>Готово — дальше Verse обновляется сам.</li></ol></div>
+    <div class="f reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><h3>Windows</h3>
+      <ol><li>Скачайте <a href="https://github.com/chickenburgerpon-web/verse-releases/releases/latest/download/verse-windows.zip">verse-windows.zip</a>.</li><li>Распакуйте в любую папку и запустите <b>Verse.exe</b>.</li><li>Если Windows предупредит о неизвестном издателе — «Подробнее» → «Выполнить в любом случае».</li></ol></div>
+    <div class="f reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/></svg><h3>Первое подключение</h3>
+      <ol><li>Покажите друг другу QR-код или просто коснитесь телефонами.</li><li>Рядом связь идёт по Bluetooth и Wi‑Fi, издалека — через интернет P2P.</li><li>Если используете VPN, включите в нём доступ к локальной сети.</li></ol></div>
+  </div>
+</div></section>
+
+<section id="feedback"><div class="wrap">
+  <div class="kicker reveal">Обратная связь</div>
+  <h2 class="reveal">Нашли ошибку? Есть идея?</h2>
+  <p class="sub reveal">Напишите — каждое сообщение читает создатель Verse.</p>
+  <form id="fb" class="reveal">
+    <div class="seg">
+      <input type="radio" name="kind" id="k1" value="Ошибка" checked><label for="k1">Ошибка</label>
+      <input type="radio" name="kind" id="k2" value="Идея"><label for="k2">Идея</label>
+      <input type="radio" name="kind" id="k3" value="Вопрос"><label for="k3">Вопрос</label>
+      <input type="radio" name="kind" id="k4" value="Отзыв"><label for="k4">Отзыв</label>
+    </div>
+    <div><label for="fbtext">Сообщение</label><textarea id="fbtext" required placeholder="Что случилось, на каком устройстве, какая версия Verse…"></textarea></div>
+    <div><label for="fbdev">Устройство и версия (необязательно)</label><input id="fbdev" placeholder="Например: Android 14, Verse 0.2.3"></div>
+    <div><label for="fbcontact">Как с вами связаться (необязательно)</label><input id="fbcontact" placeholder="Почта, Telegram или ваш ID в Verse"></div>
+    <input type="text" id="fbhp" tabindex="-1" autocomplete="off" style="display:none">
+    <div><button class="btn pri" type="submit">Отправить</button></div>
+    <div id="fbmsg"></div>
+  </form>
+</div></section>
+
+<footer><div class="wrap">
+  <img src="assets/wordmark.png" alt="VERSE">
+  <a href="https://github.com/chickenburgerpon-web/verse-releases/releases">Релизы</a>
+  <a href="https://pay.cloudtips.ru/p/f0d257a3">Поддержать Verse</a>
+  <a href="#feedback">Обратная связь</a>
+  <span style="margin-left:auto">Без серверов. Без номера. Без рекламы.</span>
+</div></footer>
+
+<script>
+// ---- feedback setup -------------------------------------------------------
+// With a Web3Forms access key (free, issued to an e-mail at web3forms.com),
+// messages arrive by e-mail and need no account from the sender. Without it,
+// the form opens a prefilled issue on GitHub (a GitHub account is needed).
+const WEB3FORMS_KEY = '';
+const REPO = 'chickenburgerpon-web/verse-releases';
+
+// ---- features --------------------------------------------------------------
+const S = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  mesh:S('<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="12" cy="10" r="1.6"/><path d="M6.7 7l4 2.2M17.3 7l-4 2.2M12 11.6V16M6.5 7.6l4.4 8.8M17.5 7.6l-4.4 8.8"/>'),
+  lock:S('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'),
+  eye:S('<path d="M3 3l18 18M10.6 6.1A10 10 0 0122 12a17 17 0 01-2.6 3.4M6.2 6.2A17 17 0 002 12s3.5 7 10 7a9.6 9.6 0 004.3-1"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/>'),
+  wifi:S('<path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/>'),
+  lang:S('<path d="M4 5h9M8.5 3v2c0 5-2.5 8-5 9.5M6 9c1.5 2.5 3.5 4 6 5M13 21l4-10 4 10M14.5 17.5h5"/>'),
+  touch:S('<rect x="2.5" y="5" width="8" height="14" rx="2"/><rect x="13.5" y="5" width="8" height="14" rx="2"/><path d="M11 9.5h2M11 12h2M11 14.5h2"/>'),
+  edit:S('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  search:S('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>'),
+  tag:S('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>'),
+  group:S('<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2.5 20c.8-3.5 3.5-5.5 6.5-5.5s5.7 2 6.5 5.5M15.5 14.6c2.6-.3 5 1.4 6 4.4"/>'),
+  mega:S('<path d="M3 10v4l11 5V5z"/><path d="M14 8.5a4 4 0 010 7M6 15l1.5 5h3l-1.2-4"/>'),
+  mic:S('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'),
+  circle:S('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'),
+  story:S('<circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="5"/>'),
+  smile:S('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2M9 9.5h.01M15 9.5h.01"/>'),
+  music:S('<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'),
+  file:S('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>'),
+  phone:S('<path d="M5 3h4l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A17 17 0 013 5a2 2 0 012-2z"/>'),
+  merge:S('<path d="M6 4v5a6 6 0 006 6h0a6 6 0 016 6M18 4v5a6 6 0 01-6 6"/>'),
+  cam:S('<rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/>'),
+  screen:S('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
+  spark:S('<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'),
+  image:S('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'),
+  snow:S('<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/>'),
+  gift:S('<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-2-4-6-4-6-1.5S9 8 12 8zM12 8c2-4 6-4 6-1.5S15 8 12 8z"/>'),
+  heart:S('<path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0112 7a4.5 4.5 0 018 2.5C20 15.4 12 20 12 20z"/>'),
+  db:S('<ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/>'),
+  storage:S('<path d="M3 7l3-4h12l3 4v12a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M3 7h18M9 12h6"/>'),
+  bell:S('<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>'),
+  refresh:S('<path d="M20 12a8 8 0 11-2.4-5.7M20 4v5h-5"/>'),
+};
+const FEATURES = [
+ ['Связь', [
+  ['mesh','Mesh-сеть','Устройства находят друг друга по Bluetooth и Wi‑Fi и передают сообщения через соседей — даже без интернета.'],
+  ['wifi','Интернет P2P','Есть интернет — связь идёт напрямую между устройствами через P2P, без центрального сервера.'],
+  ['refresh','Стабильный Wi‑Fi','Wi‑Fi на телефонах стал надёжнее, а пропавшую связь возвращает кнопка «Обновить подключение».',1],
+  ['touch','Касание телефонами','Поднесите телефоны друг к другу — и вы в контактах. Или покажите QR-код.'],
+ ]],
+ ['Безопасность', [
+  ['lock','Сквозное шифрование','Noise и Double Ratchet в личных чатах, группах, звонках и файлах — по умолчанию.'],
+  ['eye','Без номера и почты','Аккаунт создаётся на устройстве. Ключи никогда его не покидают.'],
+  ['db','Защищённая база','База зашифрована (SQLCipher) и не попадает в облачные резервные копии.',1],
+ ]],
+ ['Общение', [
+  ['lang','8 языков','Русский, English, 中文, 日本語, 한국어, Deutsch, Español, Français.',1],
+  ['edit','Правка и удаление','Исправляйте сообщения и удаляйте их у всех.',1],
+  ['search','Поиск','Ищите переписку по словам и по дате.',1],
+  ['tag','Свои имена контактов','Подпишите контакт как удобно — имя видно только вам.',1],
+  ['group','Группы','Групповые чаты со сквозным шифрованием и своими иконками.'],
+  ['mega','Каналы','Свои каналы с комментариями, реакциями и опросами. Посты подписаны ключом автора.'],
+  ['mic','Голосовые','Голосовые сообщения в одно касание.'],
+  ['circle','Кружки и квадраты','Короткие видео с камеры прямо в чат.'],
+  ['story','Истории','Моменты на 24 часа для ваших контактов.'],
+  ['smile','Стикеры и GIF','Наборы стикеров и анимированные GIF.'],
+  ['music','Плейлисты','Собирайте музыку из чатов и слушайте в плеере Verse.'],
+  ['file','Файлы до 200 МБ','Фото, видео и документы — тоже зашифрованы и без облака.'],
+ ]],
+ ['Звонки', [
+  ['phone','Гудки и мелодия','Как в обычном телефоне: гудки при вызове и мелодия входящего.',1],
+  ['merge','Вторая линия','Удержание, переключение и объединение звонков в общий.',1],
+  ['cam','Видео с камеры','Видеозвонки напрямую между устройствами.',1],
+  ['screen','Демонстрация экрана','Показывайте экран с телефона и с ПК.'],
+ ]],
+ ['Оформление', [
+  ['spark','Живые ники и аватары','Анимированные ники и аватарки в профиле.'],
+  ['image','Свои фоны','Обои чатов и стили сообщений на ваш вкус.'],
+  ['snow','Новогодняя тема','Снег и праздничная палитра.'],
+  ['gift','Анимированные подарки','Бесплатные и платные подарки, которые можно показать в профиле.',1],
+ ]],
+ ['Система', [
+  ['bell','Работа в фоне','На Android Verse на связи в фоне, на ПК — сворачивается в трей.',1],
+  ['storage','Память и кеш','Видно, что занимает место, кеш чистится одним касанием.',1],
+  ['refresh','Автообновление','Новые версии ставятся в пару касаний на Android и Windows.'],
+  ['heart','Поддержать Verse','Без рекламы и продажи данных — поддержите создателя прямо из приложения.',1],
+ ]],
+];
+document.getElementById('fgroups').innerHTML = FEATURES.map(([g, list]) =>
+  `<div class="group-t reveal">${g}</div><div class="grid">` + list.map(([i, h, p, n]) =>
+    `<div class="f reveal">${n ? '<span class="new">0.2.3</span>' : ''}${ICON[i]}<h3>${h}</h3><p>${p}</p></div>`).join('') + '</div>').join('');
+
+// ---- releases --------------------------------------------------------------
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function md(src) {
+  const out = []; let list = false;
+  for (let line of (src || '').split(/\r?\n/)) {
+    line = esc(line).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>')
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+    const li = line.match(/^\s*[-*•]\s+(.*)/);
+    if (li) { if (!list) { out.push('<ul>'); list = true; } out.push(`<li>${li[1]}</li>`); continue; }
+    if (list) { out.push('</ul>'); list = false; }
+    const h = line.match(/^#+\s*(.*)/);
+    if (h) out.push(`<p><b>${h[1]}</b></p>`); else if (line.trim()) out.push(`<p>${line}</p>`);
+  }
+  if (list) out.push('</ul>');
+  return out.join('');
+}
+const size = b => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' МБ' : Math.round(b / 1024) + ' КБ';
+fetch(`https://api.github.com/repos/${REPO}/releases?per_page=8`).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(rels => {
+  rels = rels.filter(r => !r.draft && /^v\d/.test(r.tag_name));
+  if (!rels.length) return;
+  const latest = rels.find(r => !r.prerelease) || rels[0];
+  document.getElementById('latest').textContent = latest.tag_name.replace(/^v/, '');
+  document.getElementById('rels').innerHTML = rels.map((r, i) => `<article class="rel">
+    <header><h3>${esc(r.name || r.tag_name)}</h3>${r === latest ? '<span class="tag">последняя</span>' : ''}
+      <span class="small">${new Date(r.published_at).toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'})}</span></header>
+    <div class="body">${md(r.body) || 'Подробности — на странице релиза.'}</div>
+    <div class="dl">${r.assets.filter(a => !a.name.endsWith('.json')).map(a =>
+      `<a href="${a.browser_download_url}">${/apk$/.test(a.name) ? 'Android' : /windows/.test(a.name) ? 'Windows' : esc(a.name)} · ${size(a.size)}</a>`).join('')}
+      <a href="${r.html_url}">На GitHub →</a></div></article>`).join('');
+}).catch(() => {});
+
+// ---- feedback ---------------------------------------------------------------
+document.getElementById('fb').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = document.getElementById('fbmsg');
+  if (document.getElementById('fbhp').value) return;
+  const kind = document.querySelector('input[name=kind]:checked').value;
+  const text = document.getElementById('fbtext').value.trim();
+  const dev = document.getElementById('fbdev').value.trim();
+  const contact = document.getElementById('fbcontact').value.trim();
+  if (!text) { msg.textContent = 'Напишите сообщение.'; return; }
+  const body = `${text}\n\n---\nУстройство и версия: ${dev || '—'}\nКонтакт: ${contact || '—'}\nОтправлено с сайта Verse`;
+  const title = `${kind}: ${text.split('\n')[0].slice(0, 70)}`;
+  if (WEB3FORMS_KEY) {
+    msg.textContent = 'Отправляем…';
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+        body: JSON.stringify({access_key: WEB3FORMS_KEY, subject: `Verse · ${title}`, from_name: 'Сайт Verse', message: body})});
+      const j = await r.json();
+      if (j.success) { msg.textContent = 'Спасибо! Сообщение отправлено.'; e.target.reset(); return; }
+      throw 0;
+    } catch { msg.textContent = 'Не получилось отправить. Откроем GitHub…'; }
+  }
+  const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  window.open(url, '_blank', 'noopener');
+  msg.innerHTML = 'Открыли GitHub с готовым текстом — осталось нажать «Create». Если окно не открылось, <a href="' + esc(url) + '" target="_blank" rel="noopener">нажмите здесь</a>.';
+});
+
+// ---- reveal on scroll --------------------------------------------------------
+const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), {threshold: .12});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// ---- background: drifting mesh, quiet when the tab is hidden -----------------
+(() => {
+  const cv = document.getElementById('bg'), cx = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, N = [];
+  const resize = () => {
+    const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(70, W * H / 26000));
+    N = Array.from({length: n}, () => ({x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .18, vy: (Math.random() - .5) * .18, p: Math.random() * 6}));
+  };
+  resize(); addEventListener('resize', resize);
+  const frame = t => {
+    t /= 1000; cx.clearRect(0, 0, W, H);
+    const g = cx.createRadialGradient(W * (.5 + .2 * Math.sin(t * .05)), H * .3, 0, W * .5, H * .3, Math.max(W, H) * .8);
+    g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    for (const a of N) { a.x = (a.x + a.vx + W) % W; a.y = (a.y + a.vy + H) % H; }
+    cx.lineWidth = 1;
+    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+      const a = N[i], b = N[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 170) { cx.strokeStyle = `rgba(255,255,255,${.09 * (1 - d / 170)})`; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); }
+    }
+    for (const a of N) { cx.fillStyle = `rgba(255,255,255,${.35 + .25 * Math.sin(t * 1.5 + a.p)})`; cx.beginPath(); cx.arc(a.x, a.y, 1.6, 0, 7); cx.fill(); }
+    if (!still) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
